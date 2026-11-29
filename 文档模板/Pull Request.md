@@ -10,11 +10,11 @@
 
 ## 验证方式与结果
 
-<!-- 列出执行的测试命令或手动验证步骤，并说明结果。 -->
+<!-- 列出实际执行的命令或手动验证步骤、各项结果及未覆盖项。适用时附流水线或测试记录链接。 -->
 
-## 审阅补充（可选）
+## 审阅补充（适用时）
 
-<!-- 可附截图、录屏或需要审阅者留意的内容。 -->
+<!-- 可附截图、录屏或需要审阅者留意的内容。AI 实质参与实现时，简述使用环节和涉及范围。 -->
 
 <!-- 模板参考
 https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository
