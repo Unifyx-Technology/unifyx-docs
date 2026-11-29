@@ -1,27 +1,11 @@
----
-name: 项目工作项
-about: 记录工作项的目标、范围、验收条件和负责人
----
+# Issue 模板
 
-<!-- 复制到目标仓库的 .github/ISSUE_TEMPLATE/work-item.md。 -->
+| 模板 | 适用场景 | 复制到目标仓库 |
+| --- | --- | --- |
+| [缺陷报告](<Bug Report.md>) | 报告错误、回归或其他异常行为 | `.github/ISSUE_TEMPLATE/bug-report.md` |
+| [功能请求](<Feature Request.md>) | 建议新增功能或改进现有功能 | `.github/ISSUE_TEMPLATE/feature-request.md` |
 
-## 背景与目标
+将对应文件复制到目标仓库。合并到默认分支后，贡献者可在 **Issues → New issue** 选择模板。仓库管理员也可在 **Settings → Features → Issues → Set up templates** 查看 GitHub 内置的 Bug report 和 Feature request。 [GitHub Issue 模板配置](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository#creating-issue-templates)
 
-<!-- 简述现状、要解决的问题和预期结果。缺陷应附复现条件、步骤及实际结果。 -->
-
-## 本次范围
-
-<!-- 写明本工作项涉及的用户场景、接口或模块，以及需要明确的边界。 -->
-
-## 验收条件
-
-- [ ] AC-01 <!-- 写明场景或输入、预期的可观察结果。后续条件依次编号。 -->
-
-## 负责人和关联资料
-
-- 负责人 <!-- 填写 GitHub 用户名，并设置 Issue 的 Assignee。 -->
-- 关联资料 <!-- 附需求、设计、依赖任务或讨论链接。 -->
-
-## 风险与待确认事项
-
-<!-- 写明风险、依赖或待确认事项及其跟进人。无相关事项时填写「不适用」。 -->
+- 缺陷报告沿用开源项目常用的实际行为、预期行为、复现步骤和版本环境字段。 [Kubernetes 缺陷报告](https://github.com/kubernetes/kubernetes/blob/master/.github/ISSUE_TEMPLATE/bug-report.yaml) · [VS Code 缺陷报告](https://github.com/microsoft/vscode/blob/main/.github/ISSUE_TEMPLATE/bug_report.md)
+- 功能请求沿用问题与使用场景、建议方案、替代方案和补充信息字段。 [Electron 功能请求](https://github.com/electron/electron/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml) · [OpenSearch 功能请求](https://github.com/opensearch-project/.github/blob/main/.github/ISSUE_TEMPLATE/FEATURE_REQUEST_TEMPLATE.md)

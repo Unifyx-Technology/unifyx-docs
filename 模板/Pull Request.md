@@ -1,38 +1,25 @@
 <!-- 复制到目标仓库的 .github/pull_request_template.md。 -->
 
+## 变更说明
+
+<!-- 说明改了什么以及为什么改。 -->
+
 ## 关联 Issue
 
-<!-- 填写 #编号或 Issue 链接。合并后即可关闭该工作项时，可用 Closes #编号。 -->
+<!-- 如有关联，填写 #编号或 Issue 链接。合并至默认分支时需自动关闭同仓库 Issue，可填 Closes #123。 -->
 
-## 本次改动
+## 验证方式与结果
 
-<!-- 概述变更及受影响的功能或模块，并标注对应的验收条件编号。 -->
+<!-- 列出执行的测试命令或手动验证步骤，并说明结果。 -->
 
-## 验证记录
+## 审阅补充（可选）
 
-- 分支最新提交 SHA
-- GitHub Actions 运行链接
-- 其他验证 <!-- 如有，记录已验证的场景和结果。 -->
+<!-- 可附截图、录屏或需要审阅者留意的内容。 -->
 
-| 检查 | 结果 |
-| --- | --- |
-| 代码规范 | |
-| 构建 | |
-| 自动化用例 | |
-
-## 兼容性、数据与上线
-
-有影响时填写具体处理方式。无相关影响时填写「不适用」。
-
-| 项目 | 影响与处理方式 |
-| --- | --- |
-| 接口或客户端兼容性 | |
-| 数据变更或迁移 | |
-| 发布顺序与回退 | |
-
-## 提交人自检
-
-- [ ] 已检查完整差异，并将变更与关联工作项的验收条件对应。
-- [ ] 正式发起 PR 前，已确认分支最新提交的代码规范、构建和自动化用例全部通过。
-
-合并前须核对最新待合并内容的 GitHub Actions 结果，确认同三类检查再次通过。
+<!-- 模板参考
+https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository
+https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
+https://github.com/github/docs/blob/main/.github/PULL_REQUEST_TEMPLATE.md
+https://github.com/kubernetes/kubernetes/blob/master/.github/PULL_REQUEST_TEMPLATE.md
+https://github.com/facebook/react/blob/main/.github/PULL_REQUEST_TEMPLATE.md
+-->

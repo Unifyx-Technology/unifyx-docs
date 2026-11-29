@@ -9,6 +9,26 @@
 - 跨模块接口必须明确所有权、借用对象的有效期及失败处理方式。使用外部长度、索引或整数参与内存访问与分配前，检查范围和转换。
 - 遵守仓库的格式和编译警告配置，合并前处理本次改动引入的编译警告。新增检查豁免时，应在使用处说明理由，并经评审确认。
 
+## 格式要求
+
+- 代码块每级缩进 2 个空格，缩进不得使用 Tab。函数定义的左花括号放在签名末行。[Google C++ 缩进规则](https://google.github.io/styleguide/cppguide.html#Spaces_vs._Tabs) · [函数声明与定义](https://google.github.io/styleguide/cppguide.html#Function_Declarations_and_Definitions)
+- 单行最多 80 列。难以合理拆分的注释或字符串字面量、`#include` 指令、头文件保护宏和 `using` 声明可以例外。[Google C++ 行宽规则](https://google.github.io/styleguide/cppguide.html#Line_Length)
+- 头文件应能独立编译，直接包含所需头文件，并以 `#ifndef` 与 `#define` 设置保护宏。宏名称采用 `<PROJECT>_<PATH>_<FILE>_H_`。[Google C++ 自包含头文件](https://google.github.io/styleguide/cppguide.html#Self_contained_Headers) · [头文件保护宏](https://google.github.io/styleguide/cppguide.html#The__define_Guard)
+- 源文件依次包含对应头文件、C 与系统头文件、C++ 标准库头文件、其他库的头文件和本项目头文件。非空组之间空一行，组内按字母顺序排列。[Google C++ 头文件包含顺序](https://google.github.io/styleguide/cppguide.html#Names_and_Order_of_Includes)
+
+### clang-format 配置示例
+
+采用 `clang-format` 的项目可将以下团队示例保存为 `.clang-format`。项目头文件与第三方头文件需要按实际路径区分时，可补充 `IncludeCategories`。[LLVM clang-format 配置选项](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)
+
+```yaml
+BasedOnStyle: Google
+IndentWidth: 2
+UseTab: Never
+ColumnLimit: 80
+```
+
+格式校验可使用 `clang-format --dry-run --Werror src/example.cc include/example.h`，将示例路径替换为纳入检查的项目文件。[LLVM clang-format 命令行](https://clang.llvm.org/docs/ClangFormat.html)
+
 ## GitHub Actions 门禁
 
 | 检查 | 最低要求 |
@@ -21,7 +41,7 @@
 
 ## 推荐项
 
-- 尚无统一格式配置时，可采用 `clang-format` 并提交 `.clang-format`。有可复用的编译参数时，可逐步引入 `clang-tidy` 检查。
+- 有可复用的编译参数时，可逐步引入 `clang-tidy` 检查。
 - 项目已使用 CMake 时，可用 CTest 统一运行测试并输出失败详情。高风险模块可在支持的环境中增加 AddressSanitizer 或 UndefinedBehaviorSanitizer 检查。
 
 ## 官方资料

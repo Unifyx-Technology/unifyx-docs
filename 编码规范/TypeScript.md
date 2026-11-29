@@ -10,6 +10,30 @@
 - 新增显式 `any`、绕过类型校验的断言或 `@ts-ignore` 等检查豁免时，应在使用处说明必要性，并由评审者确认。明确区分业务失败与系统异常，调用方必须能获得可处理的错误结果。
 - 遵守仓库的格式和代码检查配置。已有检查豁免应限定到必要范围，变更时说明原因。
 
+## 格式要求
+
+- 代码块每级缩进 2 个空格，缩进不得使用 Tab。[Google JavaScript 缩进规则](https://google.github.io/styleguide/jsguide.html#formatting-block-indentation)
+- 每行最多 80 列，超出时按语法结构换行。ES 模块的 `import` 与 `export ... from`、需要保持可复制或检索的长 URL、命令或字符串可以例外。[Google JavaScript 行宽规则](https://google.github.io/styleguide/jsguide.html#formatting-column-limit)
+- 普通字符串使用单引号。字符串含单引号时，可用双引号减少转义。需要插值时使用模板字面量，TSX 属性引号由项目配置确定。[Google TS/JS 引号规则](https://google.github.io/styleguide/tsguide.html#use-single-quotes)
+- 变量声明、表达式和 `return` 等语句末尾显式写分号。多行数组或对象字面量的末项与闭合符号分行时，保留尾逗号。[Google JavaScript 分号规则](https://google.github.io/styleguide/jsguide.html#formatting-semicolons-are-required) · [数组尾逗号](https://google.github.io/styleguide/jsguide.html#features-arrays-trailing-comma) · [对象尾逗号](https://google.github.io/styleguide/jsguide.html#features-objects-use-trailing-comma)
+
+### Prettier 配置示例
+
+采用 Prettier 的项目可将以下团队示例写入 `.prettierrc.json`，与工具版本一同纳入版本控制。`printWidth` 是换行目标，80 列上限及例外由 lint 或评审核对。[Prettier 配置选项](https://prettier.io/docs/options)
+
+```json
+{
+  "tabWidth": 2,
+  "useTabs": false,
+  "printWidth": 80,
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "es5"
+}
+```
+
+格式校验命令可使用 `prettier --check "src/**/*.{ts,tsx,mts,cts}"`，按项目的源码目录调整匹配范围。[Prettier 命令行](https://prettier.io/docs/cli#--check)
+
 ## GitHub Actions 门禁
 
 | 检查 | 最低要求 |
