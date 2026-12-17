@@ -39,4 +39,12 @@ python3 -B -m unittest discover -s tools -v
 
 ## 协作开发者
 
-[Unifyx Technology](https://github.com/Unifyx-Technology) 维护项目。OpenAI Codex 参与工程设计、实现、文档和测试。AI 协作通过提交尾注与 PR 记录，仓库负责人核验交付结果并合入主干。
+[Unifyx Technology](https://github.com/Unifyx-Technology) 维护本规范库。[开发人员名单](README.md#开发人员)列出负责人和 AI 协作开发者。
+
+按实际贡献记录作者。共同开发时，在提交正文末尾空一行，按[共同作者格式](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors)为每位共同作者各写一行。主作者无需重复署名。Codex 作为共同作者时使用以下尾注。
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+```
+
+PR 说明各自完成的工作。合并时核对最终提交的署名，避免遗漏或重复。署名只记录贡献，不授予访问、审批或合并权限。
