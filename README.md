@@ -1,18 +1,30 @@
 # Unifyx 研发规范
 
-面向研发团队与编码 Agent 的工程规范，涵盖需求确认、设计、实现、评审和交付。
+公司研发文档库，供项目负责人、开发者、QA 和编码 Agent 查阅。涵盖项目交付、工程结构、语言规范和 AI 协作要求。
 
-[研发与交付规范](公司研发与交付规范.md) · [贡献指南](CONTRIBUTING.md) · [版本记录](https://github.com/Unifyx-Technology/unifyx-docs/releases) · [Apache-2.0](LICENSE)
+[研发流程](公司研发与交付规范.md) · [仓库结构](工程规范/仓库结构.md) · [Agent 协作](<工程规范/Agent 协作.md>) · [贡献指南](CONTRIBUTING.md) · [版本记录](https://github.com/Unifyx-Technology/unifyx-docs/releases) · [Apache-2.0](LICENSE)
 
-## 按任务查阅
+## 规范索引
 
-| 任务 | 参考资料 |
+| 职责 | 查阅内容 |
 | --- | --- |
-| 创建项目 | [通用工程模板](https://github.com/Unifyx-Technology/unifyx-template) · [ERP 工程模板](https://github.com/Unifyx-Technology/unifyx-template-erp) |
-| 规划与交付 | [项目入口与交付](文档模板/项目入口与交付.md) · [研发流程](公司研发与交付规范.md#项目流程规范) |
-| 编写代码 | [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md) |
-| 委派 Agent | [项目指令](文档模板/AGENTS.md) · [任务单](<文档模板/AI 开发任务单.md>) · [变更影响与交接](文档模板/变更影响与交接.md) · [工具权限](文档模板/工具与数据权限登记表.md) · [评测](<文档模板/业务 Agent 评测与发布记录.md>) |
-| 提交变更 | [Issue](文档模板/Issue.md) · [PR](<文档模板/Pull Request.md>) · [CI](<文档模板/GitHub Actions 接入说明.md>) · [命名规则](CONTRIBUTING.md#分支与提交) |
+| 规划与交付 | [项目流程](公司研发与交付规范.md#项目流程规范) · [文档管理](公司研发与交付规范.md#文档材料管理规范) · [场景验收](工程规范/场景验收.md) |
+| 工程与代码 | [仓库与组件](工程规范/仓库结构.md) · [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md) |
+| 协作与发布 | [开发流程](公司研发与交付规范.md#开发流程规范) · [分支、提交与版本](CONTRIBUTING.md#分支与提交) · [合并权限](CONTRIBUTING.md#合并权限) · [持续集成](<文档模板/GitHub Actions 接入说明.md>) |
+| AI 研发 | [Agent 文件与权限](<工程规范/Agent 协作.md>) · [AI 开发规范](公司研发与交付规范.md#ai-开发规范) · [变更影响与交接](文档模板/变更影响与交接.md) |
+
+## 表单与示例
+
+| 场景 | 资料 |
+| --- | --- |
+| 项目准备 | [需求文档 PRD](文档模板/PRD.md) · [技术设计 TDD](文档模板/TDD.md) · [项目入口与交付](文档模板/项目入口与交付.md) |
+| GitHub 协作 | [Issue 指南](文档模板/Issue.md) · [缺陷](<文档模板/Bug Report.md>) · [需求](<文档模板/Feature Request.md>) · [PR](<文档模板/Pull Request.md>) |
+| 编码 Agent | [AGENTS.md 示例](文档模板/AGENTS.md) · [SKILL.md 示例](文档模板/SKILL.md) · [任务单](<文档模板/AI 开发任务单.md>) |
+| 工具与业务 Agent | [工具与数据权限](文档模板/工具与数据权限登记表.md) · [评测与发布](<文档模板/业务 Agent 评测与发布记录.md>) |
+
+## 在项目中使用
+
+新仓库从[通用工程模板](https://github.com/Unifyx-Technology/unifyx-template)或 [ERP 工程模板](https://github.com/Unifyx-Technology/unifyx-template-erp)创建。项目在 `docs/` 维护自己的规格和决策，通过只读子模块 `docs/unifyx-docs/` 固定本库版本。通用规则在本库提交 PR，项目通过升级指针采用。
 
 ## 指令速查
 
@@ -23,10 +35,6 @@ python3 -B tools/check_docs.py lint
 python3 -B tools/check_docs.py build
 python3 -B -m unittest discover -s tools -v
 ```
-
-## 项目引用
-
-工程模板通过 `docs/unifyx-docs/` 固定规范版本。项目文档保存在同级目录。通用规则的修改请在本库提交 PR。
 
 ## 开发人员
 
