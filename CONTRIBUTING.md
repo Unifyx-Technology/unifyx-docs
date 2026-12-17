@@ -34,9 +34,9 @@ python3 -B -m unittest discover -s tools -v
 ## 合并权限
 
 - 所有人在短分支开发，`main`、`master` 禁止直接提交和推送。保持分支最新，解决所有评审讨论，确认 `PR / lint`、`PR / build`、`PR / test` 全部通过。
-- 默认要求至少一名有写权限的非作者批准最新变更。仅限三个公开基础库，仓库管理员可在 PR 中自行合入，并在 PR 留存依据。管理员同样必须通过检查。敏感权限、工作流和发布规则变更建议独立复核。
+- 仅仓库负责人可通过 PR 合入主干。合并前核对需求、完整差异和验证结果。负责人变更时同步更新仓库的分支规则。
 - 使用合并提交保留祖先。GitHub 默认取 PR 标题作为合并标题。新建的业务仓库须单独配置保护规则，模板不会复制 GitHub 权限。
 
 ## 协作开发者
 
-[Unifyx Technology](https://github.com/Unifyx-Technology) 维护项目。OpenAI Codex 参与工程设计、实现、文档和测试。AI 协作通过提交尾注与 PR 记录，评审、合并和发布由具备权限的人员负责。
+[Unifyx Technology](https://github.com/Unifyx-Technology) 维护项目。OpenAI Codex 参与工程设计、实现、文档和测试。AI 协作通过提交尾注与 PR 记录，仓库负责人核验交付结果并合入主干。

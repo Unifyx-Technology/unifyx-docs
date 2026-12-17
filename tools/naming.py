@@ -21,16 +21,6 @@ RULES = {
 }
 BOT = "dependabot[bot]"
 ZERO = "0" * 40
-# 三个仓库接入检查前已经推送的提交。固定完整 SHA，不读取 PR 提供的豁免清单。
-LEGACY = frozenset(
-    {
-        "da4586017ae8a294f9cb96380486d6ae9fb7a4b0",
-        "8d7d522e0543cfb70883f90ec597e9c4dc96dce7",
-        "3121b0aad5f2463501e1bb7ac551f9f31baf9222",
-        "bbee4add1e27e339bd6457098452c5ada974d173",
-        "a664c72adca404e0ff7cdfde99b1539a8a19b994",
-    }
-)
 
 
 def check(kind: str, value: str) -> None:
@@ -61,6 +51,13 @@ def check_tag_ref(version: str) -> None:
         raise ValueError(f"需要带注释的标签，首行示例 {version} - 变更摘要")
 
 
+def policy_active(revision: str) -> bool:
+    """命名规范从仓库引入提交校验钩子起生效。"""
+    return revision != ZERO and bool(
+        git("log", "-1", "--format=%H", revision, "--", ".githooks/commit-msg")
+    )
+
+
 def check_range(base: str, head: str, first_parent: bool = False) -> None:
     for sha in (base, head):
         if not re.fullmatch("[0-9a-f]{40}", sha):
@@ -79,7 +76,7 @@ def check_range(base: str, head: str, first_parent: bool = False) -> None:
         "--",
     ).split("\0")
     for sha, parents, message in batched(records[:-1], 3, strict=True):
-        if sha in LEGACY or " " in parents:
+        if " " in parents:
             continue
         title = message.partition("\n")[0]
         if not parents and title == "Initial commit":
@@ -87,6 +84,12 @@ def check_range(base: str, head: str, first_parent: bool = False) -> None:
         try:
             check("subject", title)
         except ValueError as error:
+            if (
+                not policy_active(base)
+                and policy_active(head)
+                and not policy_active(sha)
+            ):
+                continue
             raise ValueError(f"{sha[:12]} {error}") from error
 
 

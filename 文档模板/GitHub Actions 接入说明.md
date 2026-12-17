@@ -9,7 +9,7 @@
 | 分支 `push` | 推送后分支的最新提交。覆盖 `master` 和其他分支，标签推送不触发。 | `Push / lint`、`Push / build`、`Push / test` |
 | `pull_request` | PR 打开、重新打开或源分支更新时，检查 GitHub 将源分支与目标分支合并后生成的测试提交 `refs/pull/<编号>/merge`。 | `PR / lint`、`PR / build`、`PR / test` |
 
-原 CI 只在 `master` 推送和 PR 事件时运行，三类检查共用一个 `check` 作业。示例把推送范围扩到所有分支，保留原来的 PR 触发范围，并将 lint、build、test 拆成三个并行作业。向已开 PR 的源分支推送时，两组检查会分别运行。 [GitHub Actions 触发事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
+示例将 lint、build、test 拆分为三个并行作业。向已开 PR 的源分支推送时，两组检查会分别运行。 [GitHub Actions 触发事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
 
 `build` 对应 `pnpm typecheck`，执行编译期类型检查。该后端由 Node.js 24 直接运行 TypeScript 源文件。`test` 运行 `pnpm test` 和数据库约束 SQL，PostGIS 服务只在这个作业启动。若要加入已有的 `pnpm format:check`，先单独处理存量格式，再决定是否将它纳入 lint 作业。
 
@@ -93,9 +93,8 @@ jobs:
 
 ## 合并规则
 
-三个公开基础库另设管理员评审例外。将禁止直推、必需检查和讨论解决置于无例外规则中。仅对独立批准规则配置仓库管理员的 PR 限定例外。业务项目沿用下列默认流程。基础库另在 lint 中核对命名，标签推送也会触发工作流。
+1. 从短分支提交 PR，核对 `Push / lint`、`Push / build`、`Push / test`。主干禁止直接开发、推送、强推和删除。
+2. 在 **Settings → Rules → Rulesets** 为 `main` 和 `master` 配置两组规则。第一组适用于所有人，要求通过 PR、同步最新主线、解决评审讨论，并通过 GitHub Actions 提供的 `PR / lint`、`PR / build`、`PR / test`。
+3. 第二组启用 **Restrict updates**，只将仓库负责人账号加入允许名单，模式为 **For pull requests only**。负责人核对差异和验证结果后合并。交接时同步调整名单，核验生效范围。
 
-
-1. 首次接入时，确认分支推送和 PR 分别产生三项检查。正式创建 PR 前，提交者核对分支最新提交的三项 `Push / …` 结果。配置必需检查前，等待对应 PR 的三项检查成功。GitHub 要求新增的必需检查在最近七天内至少有一次成功记录。 [必需检查排查说明](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
-2. 套餐支持时，在目标仓库的 `Settings → Rules → Rulesets` 为默认分支启用规则。要求走 PR、默认至少一位有写权限的非作者批准，并将三个 `PR / …` 检查设为必需项，同时启用 `Require branches to be up to date before merging`。 `Push / …` 检查用于分支反馈。 [GitHub Ruleset 规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
-3. GitHub Free 的组织仓库仅在公开仓库提供原生分支保护及分支 ruleset。私有组织仓库需要 GitHub Team 或 Enterprise。参考的私有试点在核对时默认分支处于未保护状态，查询生效规则时 GitHub 返回套餐功能不可用。该状态下可以运行 CI，合并仍依赖人工检查。 [分支保护的套餐范围](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#who-can-use-this-feature)
+使用模板新建仓库后需单独配置保护规则。详见 [GitHub 规则说明](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)与[规则集配置](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)。

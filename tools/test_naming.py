@@ -143,3 +143,20 @@ class NamingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             naming.check_event("push", event, "human")
         naming.check_event("push", dict(event, deleted=True), "human")
+
+    def test_policy_activation_follows_repository_history(self):
+        def run(active):
+            def history(*args):
+                if args[0] == "rev-parse":
+                    return "false"
+                if "-1" in args:
+                    return "found" if args[3] in active else ""
+                return f"{'c' * 40}\0{BASE}\0legacy title\0"
+
+            with patch.object(naming, "git", history):
+                naming.check_range(BASE, HEAD)
+
+        run({HEAD})
+        for active in ({BASE, HEAD}, {HEAD, "c" * 40}, set()):
+            with self.assertRaises(ValueError):
+                run(active)
