@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: ${{ github.event_name == 'pull_request' && 'PR' || 'Push' }} / ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: lint
+            command: python3 -B tools/check_docs.py lint
+          - check: build
+            command: python3 -B tools/check_docs.py build
+          - check: test
+            command: python3 -B -m unittest discover -s tools -v
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13.18"
+      - name: Check branch, commit, PR title or tag
+        if: matrix.check == 'lint'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git cat-file -e "$BASE_SHA:tools/naming.py" 2>/dev/null; then
+            git show "$BASE_SHA:tools/naming.py" > "$RUNNER_TEMP/naming.py"
+            python3 -IB "$RUNNER_TEMP/naming.py" ci
+          else
+            python3 -IB tools/naming.py ci
+          fi
+      - run: ${{ matrix.command }}

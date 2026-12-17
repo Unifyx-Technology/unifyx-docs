@@ -1,9 +1,20 @@
-# 公司研发文档
+# Unifyx 研发规范
 
-- [公司研发与交付规范](公司研发与交付规范.md)
-- 编码规范 · [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md)
-- 项目仓库接入模板 · [缺陷报告与功能请求](文档模板/Issue.md) · [Pull Request](<文档模板/Pull Request.md>) · [GitHub Actions 接入说明](<文档模板/GitHub Actions 接入说明.md>)
-- AI 开发模板 · [AGENTS.md](文档模板/AGENTS.md) · [AI 开发任务单](<文档模板/AI 开发任务单.md>) · [工具与数据权限登记表](<文档模板/工具与数据权限登记表.md>)
-- 按需启用 · [SKILL.md](文档模板/SKILL.md) · [业务 Agent 评测与发布记录](<文档模板/业务 Agent 评测与发布记录.md>)
+面向研发团队与编码 Agent 的工程规范，涵盖需求确认、设计、实现、评审和交付。
 
-项目负责人按交付规范在 Lark 建档。技术负责人配置项目仓库的模板和检查，并在项目台账登记相应链接。
+[研发与交付规范](公司研发与交付规范.md) · [贡献指南](CONTRIBUTING.md) · [版本记录](https://github.com/Unifyx-Technology/unifyx-docs/releases) · [Apache-2.0](LICENSE)
+
+## 按任务查阅
+
+| 任务 | 参考资料 |
+| --- | --- |
+| 创建项目 | [通用工程模板](https://github.com/Unifyx-Technology/unifyx-template) · [ERP 工程模板](https://github.com/Unifyx-Technology/unifyx-template-erp) |
+| 编写代码 | [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md) |
+| 委派 Agent | [项目指令](文档模板/AGENTS.md) · [任务单](<文档模板/AI 开发任务单.md>) · [工具权限](文档模板/工具与数据权限登记表.md) · [评测](<文档模板/业务 Agent 评测与发布记录.md>) |
+| 提交变更 | [Issue](文档模板/Issue.md) · [PR](<文档模板/Pull Request.md>) · [CI](<文档模板/GitHub Actions 接入说明.md>) · [命名规则](CONTRIBUTING.md#分支与提交) |
+
+## 项目引用
+
+工程模板通过 `docs/unifyx-docs/` 固定规范版本。项目文档保存在同级目录。通用规则的修改请在本库提交 PR。
+
+[Agent 入口](AGENTS.md) · [协作开发者](CONTRIBUTING.md#协作开发者) · [安全报告](SECURITY.md)
