@@ -30,9 +30,9 @@ python3 -B -m unittest discover -s tools -v
 
 ## 开发人员
 
-| 开发者 | 角色 | 主要贡献 |
-| --- | --- | --- |
-| [@Pineapple274](https://github.com/Pineapple274) | 项目负责人、开发者 | 制定研发规范、设计协作流程、负责评审与发布 |
-| [OpenAI Codex (@codex)](https://github.com/codex) | AI 协作开发者 | 编写规范与模板、实现文档检查和回归测试 |
+| 开发者 |
+| --- |
+| [@Pineapple274](https://github.com/Pineapple274) |
+| [OpenAI Codex (@codex)](https://github.com/codex) |
 
 [Agent 入口](AGENTS.md) · [协作署名](CONTRIBUTING.md#协作开发者) · [安全报告](SECURITY.md)
