@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_IMPORTS = {"CLAUDE.md", "GEMINI.md"}
 FIELDS = {
+    "变更影响与交接.md": ("影响分析", "交接记录", "验收证据"),
     "Bug Report.md": ("实际行为", "预期行为", "复现步骤", "版本与环境"),
     "Feature Request.md": ("问题与使用场景", "建议方案"),
     "Pull Request.md": ("变更说明", "关联 Issue", "验证方式与结果"),

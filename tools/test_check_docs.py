@@ -104,3 +104,14 @@ class DocumentationTests(unittest.TestCase):
                 broken = docs[path].replace(f"## {field}", "## 其他", 1)
                 with self.assertRaisesRegex(ValueError, f"缺少字段 {field}"):
                     check_docs.check_forms({**docs, path: broken})
+
+    def test_handoff_has_distinct_impact_and_evidence_sections(self):
+        docs = check_docs.read_docs()
+        path = "文档模板/变更影响与交接.md"
+        self.assertIn(path, check_docs.REQUIRED)
+        for section in ("影响分析", "交接记录", "验收证据"):
+            with self.subTest(section=section), self.assertRaisesRegex(
+                ValueError, f"缺少字段 {section}"
+            ):
+                text = docs[path].replace(f"## {section}", "## 其他")
+                check_docs.check_forms({**docs, path: text})
