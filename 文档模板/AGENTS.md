@@ -42,22 +42,22 @@
 
 ## 填写示例
 
-以下为模拟 TypeScript 前端项目。根目录的 `package.json` 已定义三个检查脚本。
+以下为模拟 TypeScript 前端项目。`apps/console/package.json` 已定义三个检查脚本，组件已在根目录 `unifyx.toml` 登记。
 
 ```markdown
 # 运单录入前端
 
 ## 仓库地图
 
-- `src/orders/` 存放录入页面和表单校验，`tests/orders/` 存放回归用例，`.github/workflows/ci.yml` 定义检查。
+- `apps/console/src/orders/` 存放录入页面和表单校验，`apps/console/tests/orders/` 存放回归用例，`.github/workflows/ci.yml` 定义检查。
 
 ## 验证命令
 
-- 在仓库根目录运行 `pnpm run lint`、`pnpm run build` 和 `pnpm run test`，分别校验代码风格、构建及用例。
+- 在 `apps/console/` 运行 `pnpm run lint`、`pnpm run build` 和 `pnpm run test`，分别校验代码风格、构建及用例。在仓库根目录运行 `make check` 做全量验证。
 
 ## 生成文件与操作边界
 
-- `src/api/generated/` 来自 `openapi/orders.yaml`，在仓库根目录运行 `pnpm run generate:api` 更新。
+- `apps/console/src/api/generated/` 来自 `apps/console/openapi/orders.yaml`，在 `apps/console/` 运行 `pnpm run generate:api` 更新。
 - 任务验证使用测试配置。改动需要调整接口契约或访问生产时，暂停相关步骤并向技术负责人说明原因。
 ```
 

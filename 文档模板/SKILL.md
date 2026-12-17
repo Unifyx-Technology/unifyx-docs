@@ -9,7 +9,7 @@ description: 开发或修复任务完成后核对实际改动、运行仓库规�
 
 同一核验流程在多个任务中重复执行，已有明确的输入、检查和验收证据时，可纳入项目技能清单。负责人先用代表性任务验证一次，再登记适用阶段、范围和权限。
 
-使用时将本文件复制到工具支持的技能目录下，路径末尾为 `task-delivery-check/SKILL.md`。如重命名，须同时更新目录名与 `name`。
+将本文件复制到项目的 `.agents/skills/task-delivery-check/SKILL.md`。如重命名，须同时更新目录名与 YAML 文件头中的 `name`，并在 `description` 中写明适用任务。按需在同级目录添加参考资料或工具，逐项说明用途和调用条件。
 
 ## 执行
 
@@ -26,4 +26,4 @@ description: 开发或修复任务完成后核对实际改动、运行仓库规�
 
 发现需求冲突、权限不足、操作超出授权范围，或检查失败且原因超出本次改动范围时，暂停相关步骤。报告受阻事项、证据和需要负责人决定的内容。
 
-技能文件结构和命名遵循开放规范。[Agent Skills 规范](https://agentskills.io/specification)
+技能文件结构和命名遵循 [Agent Skills 规范](https://agentskills.io/specification)。公司模板允许的资源类型与审阅要求见项目根目录下的 `docs/unifyx-docs/工程规范/Agent 协作.md`。
