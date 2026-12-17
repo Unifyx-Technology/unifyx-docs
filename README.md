@@ -1,14 +1,20 @@
 # Unifyx 研发规范
 
-团队从需求确认到发布验收的共同约定。首次接入先读[研发与交付规范](公司研发与交付规范.md)。
+面向研发团队与编码 Agent 的工程规范，涵盖需求确认、设计、实现、评审和交付。
 
-| 工作 | 入口 |
+[研发与交付规范](公司研发与交付规范.md) · [贡献指南](CONTRIBUTING.md) · [版本记录](https://github.com/Unifyx-Technology/unifyx-docs/releases) · [Apache-2.0](LICENSE)
+
+## 按任务查阅
+
+| 任务 | 参考资料 |
 | --- | --- |
-| 创建项目 | [通用模板](https://github.com/Unifyx-Technology/unifyx-template) · [ERP 模板](https://github.com/Unifyx-Technology/unifyx-erp-template) |
+| 创建项目 | [通用工程模板](https://github.com/Unifyx-Technology/unifyx-template) · [ERP 工程模板](https://github.com/Unifyx-Technology/unifyx-template-erp) |
 | 编写代码 | [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md) |
-| 委派 AI 任务 | [代理规则](文档模板/AGENTS.md) · [任务单](<文档模板/AI 开发任务单.md>) · [工具权限](文档模板/工具与数据权限登记表.md) |
-| 评审与交付 | [Issue](文档模板/Issue.md) · [PR](<文档模板/Pull Request.md>) · [CI](<文档模板/GitHub Actions 接入说明.md>) · [业务 Agent 评测](<文档模板/业务 Agent 评测与发布记录.md>) |
+| 委派 Agent | [项目指令](文档模板/AGENTS.md) · [任务单](<文档模板/AI 开发任务单.md>) · [工具权限](文档模板/工具与数据权限登记表.md) · [评测](<文档模板/业务 Agent 评测与发布记录.md>) |
+| 提交变更 | [Issue](文档模板/Issue.md) · [PR](<文档模板/Pull Request.md>) · [CI](<文档模板/GitHub Actions 接入说明.md>) · [命名规则](CONTRIBUTING.md#分支与提交) |
 
-项目通过 `docs/unifyx-docs/` 固定一版规范。项目说明写在自己的 `docs/` 下。规范变更在本库发起 PR。
+## 项目引用
 
-[贡献与版本](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [Apache-2.0](LICENSE)
+工程模板通过 `docs/unifyx-docs/` 固定规范版本。项目文档保存在同级目录。通用规则的修改请在本库提交 PR。
+
+[Agent 入口](AGENTS.md) · [协作开发者](CONTRIBUTING.md#协作开发者) · [安全报告](SECURITY.md)

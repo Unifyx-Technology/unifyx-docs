@@ -93,6 +93,9 @@ jobs:
 
 ## 合并规则
 
+三个公开基础库另设管理员评审例外。将禁止直推、必需检查和讨论解决置于无例外规则中。仅对独立批准规则配置仓库管理员的 PR 限定例外。业务项目沿用下列默认流程。基础库另在 lint 中核对命名，标签推送也会触发工作流。
+
+
 1. 首次接入时，确认分支推送和 PR 分别产生三项检查。正式创建 PR 前，提交者核对分支最新提交的三项 `Push / …` 结果。配置必需检查前，等待对应 PR 的三项检查成功。GitHub 要求新增的必需检查在最近七天内至少有一次成功记录。 [必需检查排查说明](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
-2. 套餐支持时，在目标仓库的 `Settings → Rules → Rulesets` 为默认分支启用规则。要求走 PR、至少一位有写权限的审阅者批准，并将三个 `PR / …` 检查设为必需项，同时启用 `Require branches to be up to date before merging`。 `Push / …` 检查用于分支反馈。 [GitHub Ruleset 规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+2. 套餐支持时，在目标仓库的 `Settings → Rules → Rulesets` 为默认分支启用规则。要求走 PR、默认至少一位有写权限的非作者批准，并将三个 `PR / …` 检查设为必需项，同时启用 `Require branches to be up to date before merging`。 `Push / …` 检查用于分支反馈。 [GitHub Ruleset 规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 3. GitHub Free 的组织仓库仅在公开仓库提供原生分支保护及分支 ruleset。私有组织仓库需要 GitHub Team 或 Enterprise。参考的私有试点在核对时默认分支处于未保护状态，查询生效规则时 GitHub 返回套餐功能不可用。该状态下可以运行 CI，合并仍依赖人工检查。 [分支保护的套餐范围](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#who-can-use-this-feature)

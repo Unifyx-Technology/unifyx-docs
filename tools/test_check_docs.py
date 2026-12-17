@@ -26,9 +26,10 @@ class DocumentationTests(unittest.TestCase):
     def test_code_examples_are_not_links_or_headings(self):
         body = (
             "# 说明\n```markdown\n## 示例\n[链接](缺失.md)\n```\n`[例](x.md)`"
+            "\n<!--\n[忽略](隐藏.md)\n-->"
         )
         check_docs.check_links({"README.md": body})
-        with self.assertRaisesRegex(ValueError, "README.md:7"):
+        with self.assertRaisesRegex(ValueError, "README.md:10"):
             check_docs.check_links({"README.md": body + "\n[跳转](#示例)"})
 
     def test_invalid_link_on_same_line_as_valid_one(self):
@@ -43,6 +44,20 @@ class DocumentationTests(unittest.TestCase):
     def test_unclosed_fence(self):
         with self.assertRaisesRegex(ValueError, "围栏"):
             check_docs.scan("示例.md", "# 标题\n```markdown\n## 示例")
+        with self.assertRaisesRegex(ValueError, "注释"):
+            check_docs.scan("示例.md", "# 标题\n<!-- 说明")
+
+    def test_agent_imports(self):
+        for name in ("CLAUDE.md", "GEMINI.md"):
+            with self.subTest(name=name):
+                docs = {name: "@AGENTS.md\n"}
+                check_docs.check_links({**docs, "AGENTS.md": "# 说明"})
+                with self.assertRaisesRegex(ValueError, "无效的内部链接"):
+                    check_docs.check_links(docs)
+                with self.assertRaisesRegex(ValueError, "导入"):
+                    check_docs.scan(name, "@other.md")
+        with self.assertRaisesRegex(ValueError, "标题"):
+            check_docs.scan("普通文档.md", "@AGENTS.md")
 
     def test_form_contracts(self):
         for name, token in (
@@ -61,3 +76,31 @@ class DocumentationTests(unittest.TestCase):
                     broken += "\n## 验收条件\n"
                 with self.assertRaises(ValueError):
                     check_docs.check_form(name, broken)
+
+    def test_template_fields_have_one_visible_heading(self):
+        name = "Pull Request.md"
+        body = "## 变更说明\n## 关联 Issue\n"
+        for sample in (
+            "<!--\n## 验证方式与结果\n-->",
+            "```md\n## 验证方式与结果\n```",
+        ):
+            with (
+                self.subTest(sample=sample),
+                self.assertRaisesRegex(ValueError, "缺少字段 验证方式与结果"),
+            ):
+                check_docs.check_form(name, body + sample)
+        with self.assertRaisesRegex(ValueError, "重复字段 关联 Issue"):
+            check_docs.check_form(name, body + "## 关联 Issue\n## 验证方式与结果")
+
+    def test_repository_templates(self):
+        docs = check_docs.read_docs()
+        for path, field in (
+            (".github/ISSUE_TEMPLATE/bug-report.md", "实际行为"),
+            (".github/ISSUE_TEMPLATE/feature-request.md", "建议方案"),
+            (".github/pull_request_template.md", "验证方式与结果"),
+        ):
+            with self.subTest(path=path):
+                self.assertIn(path, check_docs.REQUIRED)
+                broken = docs[path].replace(f"## {field}", "## 其他", 1)
+                with self.assertRaisesRegex(ValueError, f"缺少字段 {field}"):
+                    check_docs.check_forms({**docs, path: broken})

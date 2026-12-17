@@ -2,10 +2,12 @@
 
 import argparse
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+AGENT_IMPORTS = {"CLAUDE.md", "GEMINI.md"}
 FIELDS = {
     "Bug Report.md": ("实际行为", "预期行为", "复现步骤", "版本与环境"),
     "Feature Request.md": ("问题与使用场景", "建议方案"),
@@ -19,8 +21,16 @@ FIELDS = {
         "交付证据",
     ),
 }
+FORMS = {
+    **{f"文档模板/{name}": name for name in FIELDS},
+    ".github/ISSUE_TEMPLATE/bug-report.md": "Bug Report.md",
+    ".github/ISSUE_TEMPLATE/feature-request.md": "Feature Request.md",
+    ".github/pull_request_template.md": "Pull Request.md",
+}
 REQUIRED = {
     "README.md",
+    "AGENTS.md",
+    *AGENT_IMPORTS,
     "公司研发与交付规范.md",
     "编码规范/Python.md",
     "编码规范/C++.md",
@@ -32,24 +42,42 @@ REQUIRED = {
     "文档模板/GitHub Actions 接入说明.md",
     "文档模板/工具与数据权限登记表.md",
     "文档模板/业务 Agent 评测与发布记录.md",
-    *(f"文档模板/{name}" for name in FIELDS),
+    *FORMS,
 }
 
 
-def scan(name: str, text: str) -> tuple[set[str], list[tuple[int, str]]]:
-    """收集仓库使用的井号标题及行内链接，跳过代码示例。"""
-    anchors = set()
-    links = []
+def prose_lines(name: str, text: str) -> Iterator[tuple[int, str]]:
+    """跳过围栏代码和独立的 HTML 注释，保留原行号。"""
     fence = ""
+    comment = False
     for number, line in enumerate(text.splitlines(), 1):
         if fence:
             end = line.strip()
             if end.startswith(fence) and not end.strip(fence[0]):
                 fence = ""
             continue
+        if comment or line.lstrip().startswith("<!--"):
+            comment = "-->" not in line
+            continue
         if match := re.match(r" {0,3}(`{3,}|~{3,})", line):
             fence = match[1]
             continue
+        yield number, line
+    if fence:
+        raise ValueError(f"{name} 的代码围栏未闭合")
+    if comment:
+        raise ValueError(f"{name} 的 HTML 注释未闭合")
+
+
+def scan(name: str, text: str) -> tuple[set[str], list[tuple[int, str]]]:
+    """收集仓库使用的井号标题及行内链接。"""
+    if name in AGENT_IMPORTS:
+        if text.splitlines() != ["@AGENTS.md"]:
+            raise ValueError(f"{name} 应使用单行 @AGENTS.md 导入项目指令")
+        return set(), [(1, "AGENTS.md")]
+    anchors = set()
+    links = []
+    for number, line in prose_lines(name, text):
         if match := re.match(r" {0,3}#{1,6}\s+(.+)", line):
             title = re.sub(r"\s+#+$", "", match[1].strip().lower())
             slug = re.sub(r"[^\w -]", "", title).replace(" ", "-")
@@ -62,8 +90,6 @@ def scan(name: str, text: str) -> tuple[set[str], list[tuple[int, str]]]:
         prose = re.sub(r"(`+).*?\1", "", line)
         for url in re.findall(r"\[[^\]]*\]\(\s*(<[^>]*>|[^)]*)\)", prose):
             links.append((number, url.strip().strip("<>")))
-    if fence:
-        raise ValueError(f"{name} 的代码围栏未闭合")
     if not anchors:
         raise ValueError(f"{name} 缺少 Markdown 标题")
     return anchors, links
@@ -90,24 +116,33 @@ def check_links(docs: dict[str, str]) -> None:
                 raise ValueError(error)
 
 
-def check_form(name: str, text: str) -> None:
+def check_form(path: str, text: str) -> None:
     """按下游 tools/forms.py 的分隔符和提取顺序检查源模板。"""
+    name = FORMS.get(path, path)
     if name in ("Bug Report.md", "Feature Request.md"):
         front, end, text = text.rstrip().partition("\n---\n")
         if not front.startswith("---\n") or not end:
-            raise ValueError(f"{name} 缺少 Issue 元数据")
+            raise ValueError(f"{path} 缺少 Issue 元数据")
         for key in ("name", "about"):
             if not re.search(rf"^{key}:[ \t]+\S", front, re.MULTILINE):
-                raise ValueError(f"{name} 缺少 {key}")
+                raise ValueError(f"{path} 缺少 {key}")
     elif name == "AI 开发任务单.md":
         _, start, body = text.partition("```markdown\n")
         text, end, _ = body.partition("\n```")
         if not start or not end:
-            raise ValueError(f"{name} 缺少可提取的 markdown 代码块")
-    lines = set(text.splitlines())
+            raise ValueError(f"{path} 缺少可提取的 markdown 代码块")
+    lines = [line for _, line in prose_lines(path, text)]
     for field in FIELDS[name]:
-        if f"## {field}" not in lines:
-            raise ValueError(f"{name} 缺少字段 {field}")
+        count = lines.count(f"## {field}")
+        if not count:
+            raise ValueError(f"{path} 缺少字段 {field}")
+        if count > 1:
+            raise ValueError(f"{path} 重复字段 {field}")
+
+
+def check_forms(docs: dict[str, str]) -> None:
+    for path in FORMS:
+        check_form(path, docs[path])
 
 
 def read_docs() -> dict[str, str]:
@@ -131,8 +166,7 @@ def main() -> None:
             scan(name, text)
     else:
         check_links(docs)
-        for name in FIELDS:
-            check_form(name, docs[f"文档模板/{name}"])
+        check_forms(docs)
     print(f"{mode} 通过，共检查 {len(docs)} 份文档")
 
 
