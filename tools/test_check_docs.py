@@ -86,6 +86,21 @@ class DocumentationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_docs.check_form(name, broken)
 
+    def test_shared_skill_example_can_be_copied_to_the_documented_path(self):
+        docs = check_docs.read_docs()
+        path = "文档模板/SKILL.md"
+        check_docs.check_forms(docs)
+        for original, replacement in (
+            ("name: task-delivery-check", "name: wrong-name"),
+            ("description:", "missing:"),
+            ("\n---\n", "\n"),
+            ("task-delivery-check/SKILL.md", "other/SKILL.md"),
+        ):
+            with self.subTest(original=original):
+                changed = docs[path].replace(original, replacement)
+                with self.assertRaisesRegex(ValueError, "SKILL.md"):
+                    check_docs.check_forms({**docs, path: changed})
+
     def test_template_fields_have_one_visible_heading(self):
         name = "Pull Request.md"
         body = "## 变更说明\n## 关联 Issue\n"

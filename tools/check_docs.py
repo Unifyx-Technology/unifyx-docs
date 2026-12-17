@@ -150,6 +150,17 @@ def check_form(path: str, text: str) -> None:
 def check_forms(docs: dict[str, str]) -> None:
     for path in FORMS:
         check_form(path, docs[path])
+    # 本库的可复制示例固定使用两行纯文本字段，完整 YAML 校验由项目模板负责。
+    path = "文档模板/SKILL.md"
+    header = re.match(
+        r"---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\n"
+        r"description: [^\s#][^\n]*\n---\n",
+        docs[path],
+    )
+    if not header or len(header[1]) > 64:
+        raise ValueError(f"{path} 的示例须提供有效名称和单行描述")
+    if f"`.agents/skills/{header[1]}/SKILL.md`" not in docs[path]:
+        raise ValueError(f"{path} 的安装路径与技能名称不一致")
 
 
 def read_docs() -> dict[str, str]:

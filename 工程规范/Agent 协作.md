@@ -11,12 +11,44 @@
 | `CLAUDE.md`、`GEMINI.md` | 导入项目指令 | 使用相对路径引用根规则，在新会话确认加载结果 |
 | `.github/copilot-instructions.md` | 仓库范围的简短指引 | 指向项目入口、检查命令与任务边界 |
 | `.agents/skills/<名称>/SKILL.md` | 可跨客户端复用的任务步骤 | 指定用途、适用条件、输入、输出及停止条件 |
+| `.codex/` | Codex 项目配置、只读审阅代理与桌面端环境 | 仅提交[团队共享配置](#codex-项目配置)，个人偏好留在本机 |
 | `.claude/skills/<名称>/SKILL.md` | Claude Code 的技能入口和调用方式 | 引用项目流程，避免复制整套公司规定 |
 | `.claude/rules/*.md` | 与特定路径相关的补充规则 | 约束适用目录，列出验证方式 |
 | `.claude/agents/*.md` | 专项代理的职责、输入输出和工具范围 | 只读审阅仅分配读取、查找所需工具 |
 | `prompts/` | 供人选用的任务提示 | 仅放 Markdown 文本，用占位符代替真实输入 |
 
 上述路径为公司模板的维护约定。客户端支持范围各异。项目使用已有入口时直接补充差异，手工接入可参考 [AGENTS.md 示例](../文档模板/AGENTS.md)和 [SKILL.md 示例](../文档模板/SKILL.md)。
+
+## 共享技能
+
+统一使用 `.agents/skills/<名称>/`。每个技能以 `SKILL.md` 为入口。YAML 文件头的 `name` 与目录名一致，`description` 说明用途和触发条件。正文说明如何执行、如何验证以及何时停止。仅在需要时添加以下资源。
+
+| 相对路径 | 用途与约束 |
+| --- | --- |
+| `references/` | 按需查阅的 Markdown 资料，公共规范直接引用原文 |
+| `assets/` | 生成交付物所需的静态素材，使用可公开的合成样本 |
+| `scripts/` | 辅助脚本限 `.py`、`.sh`、`.js`，须单独审阅输入、写入范围和外部调用 |
+| `agents/openai.yaml` | 仅在 `interface` 下填写 `display_name`、`short_description` 和 `default_prompt` 三项 |
+
+通用模板维护项目导读技能 `unifyx-brief`。ERP 模板复用导读与审阅配置，增加 `unifyx-erp-review`，按单据复核权限、数据一致性和失败路径。
+
+## Codex 项目配置
+
+Codex 仅对受信项目加载项目级配置。信任仓库前先审阅配置与命令。Unifyx 模板对共享文件采用以下限制。
+
+| 路径 | 可提交内容 |
+| --- | --- |
+| `.codex/config.toml` | 仅使用 `[agents]` 下的 `max_concurrent_threads_per_session`。并发子代理上限取 1 至 6 的整数，模板设为 2 |
+| `.codex/agents/<名称>.toml` | `name` 对应文件名，`description` 说明职责，`developer_instructions` 指明审阅流程。`[features]` 下的 `shell_tool`、`apps`、`plugins`、`request_permissions_tool` 均设为 `false` |
+| `.codex/environments/environment.toml` | `[setup]` 的 `script` 为空。桌面端操作仅手动调用 `make help`、`make check`、`make lint`、`make build` 或 `make test` |
+
+[子代理继承父会话权限与 MCP 服务](https://learn.chatgpt.com/docs/agent-configuration/subagents)。审阅代理仅分析提供的材料。需要强制只读时，在父会话限制沙箱及可用工具，核对外部服务权限。个人模型选择和机器路径留在本机。禁止在共享配置中写入凭据、指定模型或启用 MCP 服务和钩子。
+
+## 接入与迁移
+
+1. 在版本分支同步模板的配置、检查器与依赖。规范子模块只供查阅，技能和配置集中放在项目根目录。旧项目将 `.agent/skills/` 中适用的技能迁至复数目录，核对同名技能和相对引用。模板模式保留 Codex 配置、审阅代理、环境和导读技能元数据。项目模式可按需选用这四项，保留的文件必须通过检查。
+2. 在仓库根目录运行 `make check`。本地与 CI 共用路径、必需文件和配置字段检查。共享技能及 Codex 配置须为普通文件，禁止符号链接和可执行位。配置检查器不执行技能脚本或环境命令，评审者须另行核对实际效果。
+3. 在目标客户端新会话中按[验证入口](#验证入口)核实加载结果。PR 附检查记录、客户端版本和未验证项。
 
 ## 编写与审阅
 
@@ -37,5 +69,6 @@
 ## 客户端参考
 
 - OpenAI 的 [AGENTS.md 加载规则](https://developers.openai.com/codex/guides/agents-md/)与[项目技能](https://developers.openai.com/codex/skills/)说明了工作目录对指令发现的影响。
+- Codex 的[项目配置](https://developers.openai.com/codex/config-basic/)、[子代理](https://developers.openai.com/codex/subagents/)和[本地环境](https://developers.openai.com/codex/app/local-environments/)分别说明信任机制、代理声明和桌面端操作。
 - Anthropic 的[项目指令](https://code.claude.com/docs/en/memory)、[技能](https://code.claude.com/docs/en/skills)和[子代理](https://code.claude.com/docs/en/sub-agents)分别管理常驻上下文、按需执行和工具范围。
 - Google 的 [GEMINI.md 指南](https://geminicli.com/docs/cli/gemini-md/)介绍分层上下文与导入。GitHub 的[仓库自定义指令](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions)说明 Copilot 的文件位置。
