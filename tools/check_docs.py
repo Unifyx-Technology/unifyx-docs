@@ -1,0 +1,143 @@
+"""离线检查文档结构、站内链接和项目模板读取的表单。"""
+
+import argparse
+import re
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+FIELDS = {
+    "Bug Report.md": ("实际行为", "预期行为", "复现步骤", "版本与环境"),
+    "Feature Request.md": ("问题与使用场景", "建议方案"),
+    "Pull Request.md": ("变更说明", "关联 Issue", "验证方式与结果"),
+    "AI 开发任务单.md": (
+        "目标与依据",
+        "改动边界",
+        "验收条件",
+        "验证方式",
+        "暂停条件",
+        "交付证据",
+    ),
+}
+REQUIRED = {
+    "README.md",
+    "公司研发与交付规范.md",
+    "编码规范/Python.md",
+    "编码规范/C++.md",
+    "编码规范/Go.md",
+    "编码规范/TypeScript.md",
+    "文档模板/AGENTS.md",
+    "文档模板/Issue.md",
+    "文档模板/SKILL.md",
+    "文档模板/GitHub Actions 接入说明.md",
+    "文档模板/工具与数据权限登记表.md",
+    "文档模板/业务 Agent 评测与发布记录.md",
+    *(f"文档模板/{name}" for name in FIELDS),
+}
+
+
+def scan(name: str, text: str) -> tuple[set[str], list[tuple[int, str]]]:
+    """收集仓库使用的井号标题及行内链接，跳过代码示例。"""
+    anchors = set()
+    links = []
+    fence = ""
+    for number, line in enumerate(text.splitlines(), 1):
+        if fence:
+            end = line.strip()
+            if end.startswith(fence) and not end.strip(fence[0]):
+                fence = ""
+            continue
+        if match := re.match(r" {0,3}(`{3,}|~{3,})", line):
+            fence = match[1]
+            continue
+        if match := re.match(r" {0,3}#{1,6}\s+(.+)", line):
+            title = re.sub(r"\s+#+$", "", match[1].strip().lower())
+            slug = re.sub(r"[^\w -]", "", title).replace(" ", "-")
+            anchor = slug
+            suffix = 0
+            while anchor in anchors:
+                suffix += 1
+                anchor = f"{slug}-{suffix}"
+            anchors.add(anchor)
+        prose = re.sub(r"(`+).*?\1", "", line)
+        for url in re.findall(r"\[[^\]]*\]\(\s*(<[^>]*>|[^)]*)\)", prose):
+            links.append((number, url.strip().strip("<>")))
+    if fence:
+        raise ValueError(f"{name} 的代码围栏未闭合")
+    if not anchors:
+        raise ValueError(f"{name} 缺少 Markdown 标题")
+    return anchors, links
+
+
+def check_links(docs: dict[str, str]) -> None:
+    index = {name: scan(name, text) for name, text in docs.items()}
+    for source, (_, links) in index.items():
+        for number, url in links:
+            ref = urlsplit(url)
+            if ref.scheme or ref.netloc:
+                continue
+            path = ROOT / source
+            if ref.path:
+                path = (path.parent / unquote(ref.path)).resolve()
+            error = f"{source}:{number} 无效的内部链接 {url!r}"
+            if not url or not path.is_relative_to(ROOT):
+                raise ValueError(error)
+            dest = path.relative_to(ROOT).as_posix()
+            if dest not in index:
+                if dest.endswith(".md") or not path.exists():
+                    raise ValueError(error)
+            elif ref.fragment and unquote(ref.fragment) not in index[dest][0]:
+                raise ValueError(error)
+
+
+def check_form(name: str, text: str) -> None:
+    """按下游 tools/forms.py 的分隔符和提取顺序检查源模板。"""
+    if name in ("Bug Report.md", "Feature Request.md"):
+        front, end, text = text.rstrip().partition("\n---\n")
+        if not front.startswith("---\n") or not end:
+            raise ValueError(f"{name} 缺少 Issue 元数据")
+        for key in ("name", "about"):
+            if not re.search(rf"^{key}:[ \t]+\S", front, re.MULTILINE):
+                raise ValueError(f"{name} 缺少 {key}")
+    elif name == "AI 开发任务单.md":
+        _, start, body = text.partition("```markdown\n")
+        text, end, _ = body.partition("\n```")
+        if not start or not end:
+            raise ValueError(f"{name} 缺少可提取的 markdown 代码块")
+    lines = set(text.splitlines())
+    for field in FIELDS[name]:
+        if f"## {field}" not in lines:
+            raise ValueError(f"{name} 缺少字段 {field}")
+
+
+def read_docs() -> dict[str, str]:
+    docs = {}
+    for path in sorted(ROOT.rglob("*.md")):
+        relative = path.relative_to(ROOT)
+        if relative.parts[0] not in {".git", ".venv"} and not path.is_symlink():
+            docs[relative.as_posix()] = path.read_text(encoding="utf-8")
+    if missing := REQUIRED - docs.keys():
+        raise ValueError("缺少文档 " + "、".join(sorted(missing)))
+    return docs
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("lint", "build"))
+    mode = parser.parse_args().mode
+    docs = read_docs()
+    if mode == "lint":
+        for name, text in docs.items():
+            scan(name, text)
+    else:
+        check_links(docs)
+        for name in FIELDS:
+            check_form(name, docs[f"文档模板/{name}"])
+    print(f"{mode} 通过，共检查 {len(docs)} 份文档")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError) as error:
+        raise SystemExit(str(error)) from error

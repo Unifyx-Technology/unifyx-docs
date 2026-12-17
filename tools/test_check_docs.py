@@ -1,0 +1,63 @@
+"""文档索引和项目模板兼容性回归测试。"""
+
+import unittest
+from unittest.mock import patch
+
+import check_docs
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_missing_required_file(self):
+        with patch.object(check_docs, "ROOT", check_docs.ROOT / "文档模板"):
+            with self.assertRaisesRegex(ValueError, "公司研发与交付规范.md"):
+                check_docs.read_docs()
+
+    def test_nested_links_and_duplicate_headings(self):
+        check_docs.check_links(
+            {
+                "README.md": "# 首页\n[跳转](<模板/AI 任务.md#使用-api-1>)",
+                "模板/AI 任务.md": (
+                    "# 使用 API\n## 使用 API\n[首页](../README.md#%E9%A6%96%E9%A1%B5)"
+                    "\n[本页](#使用-api) [外链](https://example.org/#other)"
+                ),
+            }
+        )
+
+    def test_code_examples_are_not_links_or_headings(self):
+        body = (
+            "# 说明\n```markdown\n## 示例\n[链接](缺失.md)\n```\n`[例](x.md)`"
+        )
+        check_docs.check_links({"README.md": body})
+        with self.assertRaisesRegex(ValueError, "README.md:7"):
+            check_docs.check_links({"README.md": body + "\n[跳转](#示例)"})
+
+    def test_invalid_link_on_same_line_as_valid_one(self):
+        for bad in ("损坏.md", "#缺失", "../README.md", "%2E%2E/README.md"):
+            with (
+                self.subTest(bad=bad),
+                self.assertRaisesRegex(ValueError, "README.md:2"),
+            ):
+                body = f"# 标题\n[有效](#标题) [失效]({bad})"
+                check_docs.check_links({"README.md": body})
+
+    def test_unclosed_fence(self):
+        with self.assertRaisesRegex(ValueError, "围栏"):
+            check_docs.scan("示例.md", "# 标题\n```markdown\n## 示例")
+
+    def test_form_contracts(self):
+        for name, token in (
+            ("Bug Report.md", "about:"),
+            ("Feature Request.md", "name:"),
+            ("Pull Request.md", "## 验证方式与结果"),
+            ("AI 开发任务单.md", "```markdown"),
+            ("AI 开发任务单.md", "## 验收条件"),
+        ):
+            with self.subTest(name=name, token=token):
+                path = check_docs.ROOT / "文档模板" / name
+                text = path.read_text(encoding="utf-8")
+                check_docs.check_form(name, text)
+                broken = text.replace(token, "无", 1)
+                if name == "AI 开发任务单.md":
+                    broken += "\n## 验收条件\n"
+                with self.assertRaises(ValueError):
+                    check_docs.check_form(name, broken)
