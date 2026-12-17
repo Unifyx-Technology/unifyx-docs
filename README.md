@@ -9,9 +9,20 @@
 | 任务 | 参考资料 |
 | --- | --- |
 | 创建项目 | [通用工程模板](https://github.com/Unifyx-Technology/unifyx-template) · [ERP 工程模板](https://github.com/Unifyx-Technology/unifyx-template-erp) |
+| 规划与交付 | [项目入口与交付](文档模板/项目入口与交付.md) · [研发流程](公司研发与交付规范.md#项目流程规范) |
 | 编写代码 | [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md) |
 | 委派 Agent | [项目指令](文档模板/AGENTS.md) · [任务单](<文档模板/AI 开发任务单.md>) · [变更影响与交接](文档模板/变更影响与交接.md) · [工具权限](文档模板/工具与数据权限登记表.md) · [评测](<文档模板/业务 Agent 评测与发布记录.md>) |
 | 提交变更 | [Issue](文档模板/Issue.md) · [PR](<文档模板/Pull Request.md>) · [CI](<文档模板/GitHub Actions 接入说明.md>) · [命名规则](CONTRIBUTING.md#分支与提交) |
+
+## 指令速查
+
+在本库根目录使用 Python 3.13 离线检查规范与模板。
+
+```sh
+python3 -B tools/check_docs.py lint
+python3 -B tools/check_docs.py build
+python3 -B -m unittest discover -s tools -v
+```
 
 ## 项目引用
 
