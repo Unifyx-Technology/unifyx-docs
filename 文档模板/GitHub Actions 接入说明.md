@@ -6,7 +6,7 @@
 
 | 事件 | 检查对象 | 检查名 |
 | --- | --- | --- |
-| 分支 `push` | 推送后分支的最新提交。覆盖 `master` 和其他分支，标签推送不触发。 | `Push / lint`、`Push / build`、`Push / test` |
+| 分支 `push` | 推送后分支的最新提交。覆盖 `main` 和所有版本分支，标签推送不触发。 | `Push / lint`、`Push / build`、`Push / test` |
 | `pull_request` | PR 打开、重新打开或源分支更新时，检查 GitHub 将源分支与目标分支合并后生成的测试提交 `refs/pull/<编号>/merge`。 | `PR / lint`、`PR / build`、`PR / test` |
 
 示例将 lint、build、test 拆分为三个并行作业。向已开 PR 的源分支推送时，两组检查会分别运行。 [GitHub Actions 触发事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
@@ -93,8 +93,10 @@ jobs:
 
 ## 合并规则
 
-1. 从短分支提交 PR，核对 `Push / lint`、`Push / build`、`Push / test`。主干禁止直接开发、推送、强推和删除。
+1. 从最新 `main` 创建版本分支（如 `1.0.1`）。核对 `Push / lint`、`Push / build`、`Push / test` 全部通过后，发起该版本唯一的 PR。每次提交的首行和 PR 标题使用与分支匹配的[版本号](../CONTRIBUTING.md#分支与提交)。修正推送到原分支，更新原 PR。主干禁止直接开发、推送、强推和删除。
 2. 在 **Settings → Rules → Rulesets** 为 `main` 和 `master` 配置两组规则。第一组适用于所有人，要求通过 PR、同步最新主线、解决评审讨论，并通过 GitHub Actions 提供的 `PR / lint`、`PR / build`、`PR / test`。
 3. 第二组启用 **Restrict updates**，只将仓库负责人账号加入允许名单，模式为 **For pull requests only**。负责人核对差异和验证结果后合并。交接时同步调整名单，核验生效范围。
+4. 在 **Settings → General → Pull Requests** 启用 **Automatically delete head branches**。合并后更新本地 `main`，确认版本分支的所有提交已合入，再运行 `git branch -d 1.0.1` 清理本地分支。
+5. 添加开发分支命名规则，覆盖除默认分支及受信依赖机器人分支外的所有分支。选择 **Restrict branch names**，要求匹配正则表达式 `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`。版本 PR 只接受数字分支。
 
 使用模板新建仓库后需单独配置保护规则。详见 [GitHub 规则说明](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)与[规则集配置](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)。

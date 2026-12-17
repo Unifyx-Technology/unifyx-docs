@@ -1,6 +1,5 @@
 """分支、标签、提交和 GitHub 事件的命名回归测试。"""
 
-import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -14,28 +13,56 @@ BOT = "dependabot[bot]"
 
 
 class NamingTests(unittest.TestCase):
-    def test_cli(self):
-        for mode, value in (
-            ("branch", "feat/versioned-foundation"),
-            ("tag", "v1.0.0-rc.2"),
-            ("subject", TITLE),
+    def cli(self, *args):
+        with (
+            patch.object(sys, "argv", ["naming.py", *args]),
+            patch("sys.stdout"),
         ):
-            with self.subTest(value=value):
-                result = subprocess.run(
-                    [sys.executable, "-B", "tools/naming.py", mode, value],
-                    capture_output=True,
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
+            naming.main()
+
+    def test_cli(self):
+        with patch.object(naming, "git", return_value=""):
+            self.cli("branch", "1.0.0")
+            self.cli("tag", "v1.0.0-rc.2")
+            self.cli("subject", TITLE)
+            self.cli("subject", TITLE, "--branch", "1.0.0")
+            self.cli("subject", "v1.0.0-fix：Fix CSV", "--branch", "1.0.0")
+            for name in ("1.0.1", "1.0.00", "main"):
+                with self.subTest(branch=name), self.assertRaises(ValueError):
+                    self.cli("subject", TITLE, "--branch", name)
+
+    def test_hook_argument_cannot_return_success_as_help(self):
+        for args in (
+            ("subject", "--help", "--branch", "1.0.0"),
+            ("branch", "-h"),
+            ("tag-ref", "--help"),
+        ):
+            with self.subTest(args=args), patch("sys.stderr"):
+                with self.assertRaises(SystemExit) as exit_status:
+                    self.cli(*args)
+                self.assertNotEqual(exit_status.exception.code, 0)
 
     def test_formats(self):
-        for branch in ("main", "fix/order-12", "release/v2.0.0-beta.3"):
+        for branch in ("0.0.0", "1.0.0", "1.0.1", "25.12.39"):
             naming.check("branch", branch)
         naming.check("tag", "v0.0.0-alpha.0")
         naming.check("subject", "v2.12.3-fix：Fix CSV export")
         for kind, names in (
             (
                 "branch",
-                ["feature/a", "docs/A", "fix/a--b", "fix/x/y", "feat/a_1"],
+                [
+                    "main",
+                    "master",
+                    "feat/a",
+                    "release/v1.0.0",
+                    "v1.0.0",
+                    "1.0.0-rc.1",
+                    "1.0",
+                    "01.2.3",
+                    "1.02.3",
+                    "1.2.03",
+                    "１.0.0",
+                ],
             ),
             ("tag", ["1.0.0", "v0.01.0", "v1.0.0-rc.01", "v1.0.1-dev.3"]),
             (
@@ -44,6 +71,7 @@ class NamingTests(unittest.TestCase):
                     "feat: 新增",
                     "v1.0.0-fix: 修复",
                     "v1.0.0-fix： ",
+                    "v1.0.0-random：修订",
                     TITLE + "\nmore",
                 ],
             ),
@@ -86,12 +114,15 @@ class NamingTests(unittest.TestCase):
     def test_pr_title_and_bot_identity(self):
         pr = {
             "base": {"sha": BASE},
-            "head": {"ref": "feat/import", "sha": HEAD},
+            "head": {"ref": "1.0.0", "sha": HEAD},
             "user": {"login": BOT},
             "title": "Bump package",
         }
         event = {"pull_request": pr}
-        with self.assertRaises(ValueError):
+        with (
+            patch.object(naming, "git", return_value=""),
+            self.assertRaises(ValueError),
+        ):
             naming.check_event("pull_request", event, BOT)
         pr["head"]["ref"] = "dependabot/pip/pkg"
         naming.check_event("pull_request", event, BOT)
@@ -101,26 +132,28 @@ class NamingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             naming.check_event("pull_request", event, BOT)
 
-    def test_push_and_pr_look_at_exact_revision_range(self):
+    def test_branch_push_excludes_synced_main_and_pr_uses_target(self):
         pr = {
             "base": {"sha": BASE},
-            "head": {"ref": "feat/import", "sha": HEAD},
+            "head": {"ref": "1.0.0", "sha": HEAD},
             "user": {"login": "human"},
             "title": TITLE,
         }
         push = {
-            "ref": "refs/heads/feat/import",
-            "before": BASE,
+            "ref": "refs/heads/1.0.0",
+            "before": "d" * 40,
             "after": HEAD,
             "repository": {"default_branch": "main"},
         }
 
         def log(*args):
+            if args[0] == "tag":
+                return ""
             if args[0] == "rev-parse":
                 return BASE if "refs/remotes/origin/main" in args else "false"
             if f"{BASE}..{HEAD}" in args:
                 return f"{HEAD}\0{BASE}\0{TITLE}\n\0"
-            return f"{HEAD}\0{BASE}\0invalid\n\0"
+            return f"{HEAD}\0{BASE}\0v0.9.0-fix：主线修复\n\0"
 
         with patch.object(naming, "git", log):
             naming.check_event("pull_request", {"pull_request": pr}, "human")
@@ -128,6 +161,61 @@ class NamingTests(unittest.TestCase):
             push["before"] = "0" * 40
             naming.check_event("push", push, "human")
             push["after"] = "c" * 40
+            with self.assertRaises(ValueError):
+                naming.check_event("push", push, "human")
+
+    def test_versions_and_released_branch(self):
+        pr = {
+            "base": {"sha": BASE},
+            "head": {"ref": "1.0.0", "sha": HEAD},
+            "user": {"login": "human"},
+            "title": TITLE,
+        }
+        push = {
+            "ref": "refs/heads/1.0.0",
+            "before": BASE,
+            "after": HEAD,
+            "repository": {"default_branch": "main"},
+        }
+        events = (("pull_request", {"pull_request": pr}), ("push", push))
+        tags = {"v1.0.0-rc.2", "v1.0.1"}
+        wrong = "v1.0.01-fix：测试"
+        title = TITLE
+
+        def git(*args):
+            if args[0] == "tag":
+                return args[-1] if args[-1] in tags else ""
+            if args[0] == "rev-parse":
+                return BASE if "refs/remotes/origin/main" in args else "false"
+            return f"{HEAD}\0{BASE}\0{TITLE}\n\0{BASE}\0{HEAD}\0{title}\n\0"
+
+        with patch.object(naming, "git", git):
+            for kind, event in events:
+                naming.check_event(kind, event, "human")
+            pr["title"] = "v1.0.10-fix：修复"
+            with self.assertRaises(ValueError):
+                naming.check_event("pull_request", events[0][1], "human")
+            pr["title"] = TITLE
+            for title in (wrong, "v1.0.10-fix：修复", "v1.1.0-rc.1-test：验证"):
+                for kind, event in events:
+                    with (
+                        self.subTest(kind=kind, title=title),
+                        self.assertRaises(ValueError),
+                    ):
+                        naming.check_event(kind, event, "human")
+            title = TITLE
+            tags.add("v1.0.0")
+            for kind, event in events:
+                with self.subTest(kind=kind), self.assertRaises(ValueError):
+                    naming.check_event(kind, event, "human")
+            with self.assertRaises(ValueError):
+                self.cli("branch", "1.0.0")
+            with self.assertRaises(ValueError):
+                self.cli("subject", TITLE, "--branch", "1.0.0")
+            push["ref"] = "refs/heads/main"
+            naming.check_event("push", push, "human")
+            push["ref"] = "refs/heads/dependabot/pip/pkg"
+            naming.check_event("push", push, BOT)
             with self.assertRaises(ValueError):
                 naming.check_event("push", push, "human")
 
