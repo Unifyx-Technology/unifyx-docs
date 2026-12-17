@@ -7,6 +7,15 @@ import check_docs
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_library_index_lists_standards_and_reference_documents(self):
+        docs = check_docs.read_docs()
+        _, links = check_docs.scan("README.md", docs["README.md"])
+        indexed = {url.split("#", 1)[0] for _, url in links}
+        for name in docs:
+            if name.startswith(("编码规范/", "工程规范/", "文档模板/")):
+                with self.subTest(name=name):
+                    self.assertIn(name, indexed)
+
     def test_missing_required_file(self):
         with patch.object(check_docs, "ROOT", check_docs.ROOT / "文档模板"):
             with self.assertRaisesRegex(ValueError, "公司研发与交付规范.md"):
