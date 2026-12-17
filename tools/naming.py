@@ -10,12 +10,10 @@ from pathlib import Path
 
 ACTION = "(?:feat|fix|docs|refactor|test|build|ci|chore|perf|style|revert)"
 NUMBER = r"(?:0|[1-9][0-9]*)"
-VERSION = rf"v{NUMBER}\.{NUMBER}\.{NUMBER}(?:-(?:alpha|beta|rc)\.{NUMBER})?"
+CORE = rf"{NUMBER}\.{NUMBER}\.{NUMBER}"
+VERSION = rf"v{CORE}(?:-(?:alpha|beta|rc)\.{NUMBER})?"
 RULES = {
-    "branch": (
-        rf"main|{ACTION}/[a-z0-9]+(?:-[a-z0-9]+)*|release/{VERSION}",
-        "feat/import-csv 或 release/v1.2.3",
-    ),
+    "branch": (CORE, "1.2.3"),
     "tag": (VERSION, "v1.2.3 或 v1.2.3-rc.1"),
     "subject": (rf"{VERSION}-{ACTION}： ?\S[^\r\n]*", "v1.2.3-feat：支持导入"),
 }
@@ -33,6 +31,18 @@ def git(*args: str) -> str:
     return subprocess.check_output(
         ["git", "--no-replace-objects", *args], encoding="utf-8"
     )
+
+
+def check_branch(branch: str) -> None:
+    check("branch", branch)
+    if git("tag", "--list", f"v{branch}"):
+        raise ValueError(f"正式标签 v{branch} 已存在，请使用未发布的版本号")
+
+
+def check_subject(title: str, branch: str | None) -> None:
+    check("subject", title)
+    if branch is not None and not title.startswith(f"v{branch}-"):
+        raise ValueError(f"标题 {title!r} 与开发分支 {branch} 的版本不一致")
 
 
 def check_tag_ref(version: str) -> None:
@@ -58,7 +68,9 @@ def policy_active(revision: str) -> bool:
     )
 
 
-def check_range(base: str, head: str, first_parent: bool = False) -> None:
+def check_range(
+    base: str, head: str, first_parent: bool = False, branch: str | None = None
+) -> None:
     for sha in (base, head):
         if not re.fullmatch("[0-9a-f]{40}", sha):
             raise ValueError("请使用完整的提交 SHA")
@@ -79,13 +91,14 @@ def check_range(base: str, head: str, first_parent: bool = False) -> None:
         if " " in parents:
             continue
         title = message.partition("\n")[0]
-        if not parents and title == "Initial commit":
+        if branch is None and not parents and title == "Initial commit":
             continue
         try:
-            check("subject", title)
+            check_subject(title, branch)
         except ValueError as error:
             if (
-                not policy_active(base)
+                branch is None
+                and not policy_active(base)
                 and policy_active(head)
                 and not policy_active(sha)
             ):
@@ -97,11 +110,13 @@ def check_event(kind: str, event: dict, actor: str) -> None:
     if kind == "pull_request":
         pr = event["pull_request"]
         branch = pr["head"]["ref"]
-        if actor == pr["user"]["login"] == BOT and branch.startswith("dependabot/"):
+        if actor == pr["user"]["login"] == BOT and branch.startswith(
+            "dependabot/"
+        ):
             return
-        check("branch", branch)
-        check("subject", pr["title"])
-        check_range(pr["base"]["sha"], pr["head"]["sha"])
+        check_branch(branch)
+        check_subject(pr["title"], branch)
+        check_range(pr["base"]["sha"], pr["head"]["sha"], branch=branch)
         return
     if kind != "push":
         raise ValueError(f"不支持的事件 {kind!r}")
@@ -115,26 +130,31 @@ def check_event(kind: str, event: dict, actor: str) -> None:
     if actor == BOT and branch.startswith("dependabot/"):
         return
     default = event["repository"]["default_branch"]
-    base = event["before"]
-    if branch != default:
-        check("branch", branch)
-        if base == ZERO:
-            base = git(
-                "rev-parse", "--verify", f"refs/remotes/origin/{default}"
-            ).strip()
-    # 默认分支的合并侧链已在 PR 检查，避免重复检查机器人提交。
-    check_range(base, event["after"], first_parent=branch == default)
+    if branch == default:
+        # 默认分支的合并侧链已在 PR 检查，避免重复检查机器人提交。
+        check_range(event["before"], event["after"], first_parent=True)
+        return
+    check_branch(branch)
+    # 版本分支同步主线后，排除已属于主线的其他版本提交。
+    base = git(
+        "rev-parse", "--verify", f"refs/remotes/origin/{default}"
+    ).strip()
+    check_range(base, event["after"], branch=branch)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
-    for kind in RULES:
-        modes.add_parser(kind).add_argument("name")
-    modes.add_parser("tag-ref").add_argument("name")
-    commits = modes.add_parser("range")
+    # 钩子传入的提交首行或引用名即使是 --help 也必须接受校验。
+    for kind in ("branch", "tag", "tag-ref"):
+        modes.add_parser(kind, add_help=False).add_argument("name")
+    subject = modes.add_parser("subject", add_help=False)
+    subject.add_argument("name")
+    subject.add_argument("--branch")
+    commits = modes.add_parser("range", add_help=False)
     commits.add_argument("base")
     commits.add_argument("head")
+    commits.add_argument("--branch")
     modes.add_parser("ci")
     args = parser.parse_args()
     if args.mode == "ci":
@@ -146,8 +166,15 @@ def main() -> None:
         )
     elif args.mode == "tag-ref":
         check_tag_ref(args.name)
-    elif args.mode == "range":
-        check_range(args.base, args.head)
+    elif args.mode == "branch":
+        check_branch(args.name)
+    elif args.mode in ("range", "subject"):
+        if args.branch is not None:
+            check_branch(args.branch)
+        if args.mode == "range":
+            check_range(args.base, args.head, branch=args.branch)
+        else:
+            check_subject(args.name, args.branch)
     else:
         check(args.mode, args.name)
     print("命名检查通过")
