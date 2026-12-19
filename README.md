@@ -24,7 +24,9 @@
 
 ## 在项目中使用
 
-从[通用模板](https://github.com/Unifyx-Technology/unifyx-template)或 [ERP 模板](https://github.com/Unifyx-Technology/unifyx-template-erp)建库。项目在 `docs/` 维护自己的规格和决策，用只读子模块 `docs/unifyx-docs/` 固定公司规范。按需选用 [Unifyx 研发插件](https://github.com/Unifyx-Technology/unifyx-plugins)。参见[四库职责与更新](工程规范/仓库结构.md#继承与更新)。
+[通用模板](https://github.com/Unifyx-Technology/unifyx-template)通过两个只读 Git 子模块固定公司规范 `docs/unifyx-docs/` 和[研发插件](https://github.com/Unifyx-Technology/unifyx-plugins) `plugins/unifyx-plugins/`。[ERP 模板](https://github.com/Unifyx-Technology/unifyx-template-erp)继承通用模板并追加行业约束。项目在 `docs/` 维护自己的规格和决策。插件按需授权启用。
+
+[四库职责与更新](工程规范/仓库结构.md#继承与更新) · [子模块操作](工程规范/仓库结构.md#子模块操作) · [工作流入口](<工程规范/Agent 协作.md#跨项目工作流>)
 
 ## 指令速查
 
