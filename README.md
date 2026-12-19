@@ -9,7 +9,7 @@
 | 职责 | 查阅内容 |
 | --- | --- |
 | 规划与交付 | [项目流程](公司研发与交付规范.md#项目流程规范) · [文档管理](公司研发与交付规范.md#文档材料管理规范) · [场景验收](工程规范/场景验收.md) |
-| 工程与代码 | [仓库与组件](工程规范/仓库结构.md) · [Python](编码规范/Python.md) · [C++](编码规范/C++.md) · [TypeScript](编码规范/TypeScript.md) · [Go](编码规范/Go.md) |
+| 工程与代码 | [仓库与组件](工程规范/仓库结构.md) · [编码规范索引](编码规范/README.md) · [项目验证要求](编码规范/README.md#项目验证) |
 | 协作与发布 | [开发流程](公司研发与交付规范.md#开发流程规范) · [分支、提交与版本](CONTRIBUTING.md#分支与提交) · [合并权限](CONTRIBUTING.md#合并权限) · [持续集成](<文档模板/GitHub Actions 接入说明.md>) |
 | AI 研发 | [AI 开发规范](公司研发与交付规范.md#ai-开发规范) · [Agent 文件与权限](<工程规范/Agent 协作.md>) · [共享技能](<工程规范/Agent 协作.md#共享技能>) · [Codex 项目配置](<工程规范/Agent 协作.md#codex-项目配置>) · [变更影响与交接](文档模板/变更影响与交接.md) |
 
@@ -24,7 +24,7 @@
 
 ## 在项目中使用
 
-新仓库从[通用工程模板](https://github.com/Unifyx-Technology/unifyx-template)或 [ERP 工程模板](https://github.com/Unifyx-Technology/unifyx-template-erp)创建。项目在 `docs/` 维护自己的规格和决策，通过只读子模块 `docs/unifyx-docs/` 固定本库版本。通用规则在本库提交 PR，项目通过升级指针采用。
+从[通用模板](https://github.com/Unifyx-Technology/unifyx-template)或 [ERP 模板](https://github.com/Unifyx-Technology/unifyx-template-erp)建库。项目在 `docs/` 维护自己的规格和决策，用只读子模块 `docs/unifyx-docs/` 固定公司规范。按需选用 [Unifyx 研发插件](https://github.com/Unifyx-Technology/unifyx-plugins)。参见[四库职责与更新](工程规范/仓库结构.md#继承与更新)。
 
 ## 指令速查
 

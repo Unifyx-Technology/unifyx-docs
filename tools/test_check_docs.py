@@ -11,10 +11,26 @@ class DocumentationTests(unittest.TestCase):
         docs = check_docs.read_docs()
         _, links = check_docs.scan("README.md", docs["README.md"])
         indexed = {url.split("#", 1)[0] for _, url in links}
+        catalog = "编码规范/README.md"
+        self.assertIn(catalog, indexed)
+        _, links = check_docs.scan(catalog, docs[catalog])
+        indexed.update("编码规范/" + url.split("#", 1)[0] for _, url in links)
         for name in docs:
             if name.startswith(("编码规范/", "工程规范/", "文档模板/")):
                 with self.subTest(name=name):
                     self.assertIn(name, indexed)
+
+    def test_style_guide_contract(self):
+        docs = check_docs.read_docs()
+        check_docs.check_guides(docs)
+        guide = "编码规范/Go.md"
+        for broken in (
+            {key: value for key, value in docs.items() if key != guide},
+            {**docs, guide: docs[guide].replace("## 示例", "## 说明")},
+            {**docs, guide: docs[guide].replace("https://", "http://")},
+        ):
+            with self.assertRaisesRegex(ValueError, guide):
+                check_docs.check_guides(broken)
 
     def test_missing_required_file(self):
         with patch.object(check_docs, "ROOT", check_docs.ROOT / "文档模板"):

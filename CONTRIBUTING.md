@@ -28,7 +28,7 @@ python3 -B -m unittest discover -s tools -v
 
 提交首行和 PR 标题中的 `X.Y.Z` 必须与分支名一致，动作后用中文全角冒号。动作按改动选择 `feat`、`fix`、`docs`、`refactor`、`test`、`build`、`ci`、`chore`、`perf`、`style` 或 `revert`。预发布阶段可用 `alpha`、`beta` 或 `rc`，例如 `v1.0.1-rc.1-test：补充重复订单用例` 仍在 `1.0.1` 分支提交。
 
-版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。破坏兼容性升主版本，兼容扩展升次版本，兼容修复升修订号。三个基础库独立编号。Dependabot 仅提出依赖更新建议，采纳的改动按上述命名规则提交到目标版本分支，随该版本的 PR 合并。
+版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。破坏兼容性升主版本，兼容扩展升次版本，兼容修复升修订号。各基础库独立编号。Dependabot 仅提出依赖更新建议，采纳的改动按上述命名规则提交到目标版本分支，随该版本的 PR 合并。
 
 ## 合并权限
 

@@ -29,6 +29,14 @@ FORMS = {
     ".github/ISSUE_TEMPLATE/feature-request.md": "Feature Request.md",
     ".github/pull_request_template.md": "Pull Request.md",
 }
+GUIDES = {
+    f"编码规范/{slug}.md"
+    for slug in (
+        "Angular Common-Lisp C++ CSharp Dart Go Haskell HTML-CSS JavaScript Java "
+        "JSON Kotlin Markdown Objective-C Python R Rust Shell Swift Tcl-Tk "
+        "TypeScript Verilog Vim-script XML"
+    ).split()
+}
 REQUIRED = {
     "README.md",
     "AGENTS.md",
@@ -39,10 +47,8 @@ REQUIRED = {
     "工程规范/场景验收.md",
     "文档模板/PRD.md",
     "文档模板/TDD.md",
-    "编码规范/Python.md",
-    "编码规范/C++.md",
-    "编码规范/Go.md",
-    "编码规范/TypeScript.md",
+    "编码规范/README.md",
+    *GUIDES,
     "文档模板/AGENTS.md",
     "文档模板/Issue.md",
     "文档模板/SKILL.md",
@@ -163,6 +169,21 @@ def check_forms(docs: dict[str, str]) -> None:
         raise ValueError(f"{path} 的安装路径与技能名称不一致")
 
 
+def check_guides(docs: dict[str, str]) -> None:
+    """核对目录覆盖、结构和来源入口，外部原文由评审核实。"""
+    for name in sorted(GUIDES):
+        if name not in docs:
+            raise ValueError(f"缺少规范 {name}")
+        text = docs[name]
+        lines = [line for _, line in prose_lines(name, text)]
+        for title in ("强制项", "示例", "项目验证", "推荐项"):
+            if lines.count(f"## {title}") != 1:
+                raise ValueError(f"{name} 须包含唯一的 {title} 章节")
+        _, links = scan(name, text.partition("\n## ")[0])
+        if not any(url.startswith("https://") for _, url in links):
+            raise ValueError(f"{name} 请在开篇链接上游指南")
+
+
 def read_docs() -> dict[str, str]:
     docs = {}
     for path in sorted(ROOT.rglob("*.md")):
@@ -185,6 +206,7 @@ def main() -> None:
     else:
         check_links(docs)
         check_forms(docs)
+        check_guides(docs)
     print(f"{mode} 通过，共检查 {len(docs)} 份文档")
 
 
