@@ -24,7 +24,9 @@
 
 ## 在项目中使用
 
-[通用模板](https://github.com/Unifyx-Technology/unifyx-template)通过两个只读 Git 子模块固定公司规范 `docs/unifyx-docs/` 和[研发插件](https://github.com/Unifyx-Technology/unifyx-plugins) `plugins/unifyx-plugins/`。[ERP 模板](https://github.com/Unifyx-Technology/unifyx-template-erp)继承通用模板并追加行业约束。项目在 `docs/` 维护自己的规格和决策。插件按需授权启用。
+[通用模板](https://github.com/Unifyx-Technology/unifyx-template)通过两个只读 Git 子模块固定公司规范 `docs/unifyx-docs/` 和 [Agent 工作流目录](https://github.com/Unifyx-Technology/unifyx-plugins) `plugins/unifyx-plugins/`。[ERP 模板](https://github.com/Unifyx-Technology/unifyx-template-erp)继承通用模板并追加行业约束。项目在 `docs/` 维护自己的规格和决策。
+
+在项目根目录运行 `make plugins-plan` 查看选用的工作流。Agent 按任务查阅固定版本的原文，无需安装客户端插件。
 
 [四库职责与更新](工程规范/仓库结构.md#继承与更新) · [子模块操作](工程规范/仓库结构.md#子模块操作) · [工作流入口](<工程规范/Agent 协作.md#跨项目工作流>)
 
